@@ -12,5 +12,5 @@
             }
         ]
     },
-    "include": ["src", "vite.config.ts", "capacitor.config.ts"]
+    "include": ["src", "src/**/.well-known/**/*", "vite.config.ts", "capacitor.config.ts"]
 }
