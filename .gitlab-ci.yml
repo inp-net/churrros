@@ -110,8 +110,6 @@ android:
         - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
         - pnpm build
         - pnpm cap sync android
-        - echo "PUBLIC_APP_ID=$PUBLIC_APP_ID"
-        - cat android/app/src/main/assets/capacitor.config.json
         - cd android && ./gradlew assembleDebug
         - cd .. && mkdir -p dist
         - cp android/app/build/outputs/apk/debug/app-debug.apk "dist/churros-$CI_COMMIT_SHORT_SHA-debug.apk"
@@ -134,7 +132,9 @@ ios:
         - |
             xcodebuild -project ios/App/App.xcodeproj -scheme App \
               -configuration Debug -sdk iphonesimulator \
-              -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+              PRODUCT_BUNDLE_IDENTIFIER="$PUBLIC_APP_ID"
+        - plutil -p build/Build/Products/Debug-iphonesimulator/App.app/Info.plist | grep CFBundleIdentifier
         - mkdir -p dist
         - ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app "dist/churros-$CI_COMMIT_SHORT_SHA-simulator.zip"
     artifacts:
