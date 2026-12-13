@@ -110,6 +110,8 @@ android:
         - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
         - pnpm build
         - pnpm cap sync android
+        - echo "PUBLIC_APP_ID=$PUBLIC_APP_ID"
+        - cat android/app/src/main/assets/capacitor.config.json
         - cd android && ./gradlew assembleDebug
         - cd .. && mkdir -p dist
         - cp android/app/build/outputs/apk/debug/app-debug.apk "dist/churros-$CI_COMMIT_SHORT_SHA-debug.apk"
