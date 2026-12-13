@@ -29,14 +29,6 @@ stages:
         - pnpm i --frozen-lockfile
         - pnpm paraglide:compile
 
-.staging:
-    rules:
-        - when: manual
-    variables:
-        PUBLIC_API_URL: 'https://staging.churros.app/graphql'
-        PUBLIC_API_AUTH_URL: 'https://staging.churros.app/auth'
-        PUBLIC_APP_ID: 'app.churros.staging'
-
 .builder:
     stage: build
     image:
@@ -57,25 +49,45 @@ stages:
               }
             }
             EOF
+    script:
         - |
-            dockerbuild() {
-              buildctl-daemonless.sh build \
-                --frontend=dockerfile.v0 \
-                --local context=. \
-                --local dockerfile=. \
-                --opt build-arg:VERSION=$1 \
-                --opt build-arg:COMMIT=$CI_COMMIT_SHA \
-                --opt build-arg:PUBLIC_API_URL="$PUBLIC_API_URL" \
-                --opt build-arg:PUBLIC_API_AUTH_URL="$PUBLIC_API_AUTH_URL" \
-                --opt build-arg:PUBLIC_APP_ID="$PUBLIC_APP_ID" \
-                --opt build-arg:PUBLIC_ANDROID_SHA256_CERTIFICATE="$PUBLIC_ANDROID_SHA256_CERTIFICATE" \
-                --opt build-arg:PUBLIC_APPLE_TEAM_ID="$PUBLIC_APPLE_TEAM_ID" \
-                --output type=image,name=$CI_REGISTRY_IMAGE:$1,push=$2
+            buildctl-daemonless.sh build \
+              --frontend=dockerfile.v0 \
+              --local context=. \
+              --local dockerfile=. \
+              --opt build-arg:VERSION="$CI_COMMIT_TAG" \
+              --opt build-arg:COMMIT="$CI_COMMIT_SHA" \
+              --opt build-arg:PUBLIC_API_URL="$PUBLIC_API_URL" \
+              --opt build-arg:PUBLIC_API_AUTH_URL="$PUBLIC_API_AUTH_URL" \
+              --opt build-arg:PUBLIC_APP_ID="$PUBLIC_APP_ID" \
+              --opt build-arg:PUBLIC_ANDROID_SHA256_CERTIFICATE="$PUBLIC_ANDROID_SHA256_CERTIFICATE" \
+              --opt build-arg:PUBLIC_APPLE_TEAM_ID="$PUBLIC_APPLE_TEAM_ID" \
+              --output type=image,name=$CI_REGISTRY_IMAGE:$IMAGE_TAG,push=true
             }
+
+.staging-vars:
+    variables:
+        PUBLIC_API_URL: 'https://staging.churros.app/graphql'
+        PUBLIC_API_AUTH_URL: 'https://staging.churros.app/auth'
+        PUBLIC_APP_ID: 'app.churros.staging'
+
+.prod-vars:
+    variables:
+        PUBLIC_API_URL: 'https://churros.app/graphql'
+        PUBLIC_API_AUTH_URL: 'https://churros.app/auth'
+        PUBLIC_APP_ID: 'app.churros'
+
+.debug-rules:
+    rules:
+        - when: manual
+
+.release-rules:
+    rules:
+        - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
 
 lint:
     extends: .node
-    stage: verify
+    stage: verifystaging
     allow_failure: true
     script:
         - pnpm lint
@@ -101,8 +113,8 @@ build:
     script:
         - pnpm build
 
-android:
-    extends: [.node, .staging]
+android:debug:
+    extends: [.node, .staging-vars, .debug-rules]
     stage: debug
     image: mingc/android-build-box:latest
     script:
@@ -117,8 +129,8 @@ android:
         paths: [dist/]
         expire_in: 15 days
 
-ios:
-    extends: [.node, .staging]
+ios:debug:
+    extends: [.node, .staging-vars, .debug-rules]
     stage: debug
     tags: [macos]
     before_script:
@@ -140,10 +152,14 @@ ios:
         paths: [dist/]
         expire_in: 15 days
 
-deploy:
-    extends: .builder
+deploy:staging:
+    extends: [.builder, .release-rules, .staging-vars]
     stage: release
-    rules:
-        - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
-    script:
-        - dockerbuild "$CI_COMMIT_TAG" "true"
+    variables:
+        IMAGE_TAG: $CI_COMMIT_TAG-staging
+
+deploy:prod:
+    extends: [.builder, .release-rules, .prod-vars]
+    stage: release
+    variables:
+        IMAGE_TAG: $CI_COMMIT_TAG
