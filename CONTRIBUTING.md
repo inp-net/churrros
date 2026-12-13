@@ -17,6 +17,9 @@
 2. Installer les dépendances :
    `pnpm install` ou `pnpm i`
 
+3. Synchroniser les projets natifs avec les fichiers web :
+   `pnpm cap sync`
+
 ## Lancer le projet
 
 Vu que churros v3 est la nouvelle version du frontend du projet, il est nécessaire de lancer le backend pour que le frontend fonctionne correctement.
@@ -120,6 +123,8 @@ Les variables d'environnement nécessaires pour compiler l'application Android s
 printf '%s' '<base64_keystore>' | base64 -d > debug.keystore
 keytool -J-Duser.language=en -list -v -keystore debug.keystore -storepass android | grep SHA256
 ```
+
+- (Pour la CI uniquement): PUBLIC_APP_HOST : L'host de l'application web. Il est utilisé pour lier l'application web avec l'application native Android. Il est défini dans le fichier .gitlab-ci.yml, si il n'est pas défini la valeur par défaut est `churros.app`. Il est utilisé pour générer l'application Android directement sur le domaine utilisé.
 
 Il faut faire une manip pour le langage car sinon la commande `keytool` va afficher le certificat en français et elle ne fonctionnera pas.
 

@@ -1,15 +1,29 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
+
+def capConfigFile = file("src/main/assets/capacitor.config.json")
+def capAppId = capConfigFile.exists()
+    ? new JsonSlurper().parse(capConfigFile).appId
+    : "app.churros"
+def appHost = System.getenv("PUBLIC_APP_HOST") ?: "churros.app"
+def isStaging = capAppId.endsWith(".staging")
 
 android {
     namespace = "app.churros"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.churros"
+        applicationId capAppId
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders = [
+            appHost  : appHost,
+            appScheme: capAppId,
+            appLabel : isStaging ? "Churros Staging" : "Churros"
+        ]
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
