@@ -87,7 +87,7 @@ stages:
 
 lint:
     extends: .node
-    stage: verifystaging
+    stage: verify
     allow_failure: true
     script:
         - pnpm lint
