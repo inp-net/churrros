@@ -134,7 +134,6 @@ ios:
               -configuration Debug -sdk iphonesimulator \
               -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
               PRODUCT_BUNDLE_IDENTIFIER="$PUBLIC_APP_ID"
-        - plutil -p build/Build/Products/Debug-iphonesimulator/App.app/Info.plist | grep CFBundleIdentifier
         - mkdir -p dist
         - ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app "dist/churros-$CI_COMMIT_SHORT_SHA-simulator.zip"
     artifacts:
