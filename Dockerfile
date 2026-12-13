@@ -12,10 +12,19 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-l
 FROM base AS build
 COPY . /app
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
-ENV PUBLIC_API_URL="http://localhost:4000/graphql"
-ENV PUBLIC_API_AUTH_URL="http://localhost:4000/auth"
-RUN pnpm run build
 
+ARG PUBLIC_API_URL="http://localhost:4000/graphql"
+ARG PUBLIC_API_AUTH_URL="http://localhost:4000/auth"
+ARG PUBLIC_APP_ID="app.churros"
+ARG PUBLIC_ANDROID_SHA256_CERTIFICATE=""
+ARG PUBLIC_APPLE_TEAM_ID=""
+ENV PUBLIC_API_URL=$PUBLIC_API_URL \
+    PUBLIC_API_AUTH_URL=$PUBLIC_API_AUTH_URL \
+    PUBLIC_APP_ID=$PUBLIC_APP_ID \
+    PUBLIC_ANDROID_SHA256_CERTIFICATE=$PUBLIC_ANDROID_SHA256_CERTIFICATE \
+    PUBLIC_APPLE_TEAM_ID=$PUBLIC_APPLE_TEAM_ID
+
+RUN pnpm paraglide:compile && pnpm run build
 FROM base
 
 ARG VERSION=dev

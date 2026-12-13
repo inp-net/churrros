@@ -9,6 +9,7 @@ workflow:
 stages:
     - verify
     - build
+    - debug
     - release
 
 .node:
@@ -27,6 +28,14 @@ stages:
         - cp .env.example .env
         - pnpm i --frozen-lockfile
         - pnpm paraglide:compile
+
+.staging:
+    rules:
+        - when: manual
+    variables:
+        PUBLIC_API_URL: 'https://staging.churros.app/graphql'
+        PUBLIC_API_AUTH_URL: 'https://staging.churros.app/auth'
+        PUBLIC_APP_ID: 'app.churros.staging'
 
 .builder:
     stage: build
@@ -56,6 +65,11 @@ stages:
                 --local dockerfile=. \
                 --opt build-arg:VERSION=$1 \
                 --opt build-arg:COMMIT=$CI_COMMIT_SHA \
+                --opt build-arg:PUBLIC_API_URL="$PUBLIC_API_URL" \
+                --opt build-arg:PUBLIC_API_AUTH_URL="$PUBLIC_API_AUTH_URL" \
+                --opt build-arg:PUBLIC_APP_ID="$PUBLIC_APP_ID" \
+                --opt build-arg:PUBLIC_ANDROID_SHA256_CERTIFICATE="$PUBLIC_ANDROID_SHA256_CERTIFICATE" \
+                --opt build-arg:PUBLIC_APPLE_TEAM_ID="$PUBLIC_APPLE_TEAM_ID" \
                 --output type=image,name=$CI_REGISTRY_IMAGE:$1,push=$2
             }
 
@@ -87,6 +101,45 @@ build:
     script:
         - pnpm build
 
+android:
+    extends: [.node, .staging]
+    stage: debug
+    image: mingc/android-build-box:latest
+    script:
+        - mkdir -p ~/.android
+        - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+        - pnpm build
+        - pnpm cap sync android
+        - cd android && ./gradlew assembleDebug
+        - cd .. && mkdir -p dist
+        - cp android/app/build/outputs/apk/debug/app-debug.apk "dist/churros-$CI_COMMIT_SHORT_SHA-debug.apk"
+    artifacts:
+        paths: [dist/]
+        expire_in: 15 days
+
+ios:
+    extends: [.node, .staging]
+    stage: debug
+    tags: [macos]
+    before_script:
+        - pnpm config set store-dir .pnpm-store
+        - cp .env.example .env
+        - pnpm i --frozen-lockfile
+        - pnpm paraglide:compile
+    script:
+        - pnpm build
+        - pnpm cap sync ios
+        - |
+            xcodebuild -project ios/App/App.xcodeproj -scheme App \
+              -configuration Debug -sdk iphonesimulator \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+              PRODUCT_BUNDLE_IDENTIFIER="$PUBLIC_APP_ID"
+        - mkdir -p dist
+        - ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app "dist/churros-$CI_COMMIT_SHORT_SHA-simulator.zip"
+    artifacts:
+        paths: [dist/]
+        expire_in: 15 days
+
 deploy:
     extends: .builder
     stage: release
@@ -94,21 +147,3 @@ deploy:
         - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
     script:
         - dockerbuild "$CI_COMMIT_TAG" "true"
-
-# Commented out for now as we don't have the variables setup right now
-# release-android:
-#     extends: .builder
-#     stage: release
-#     rules:
-#         - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
-#     script:
-#         - pnpm cap build android
-
-# Need to specify the runner to use the mac mini
-# release-ios:
-#     extends: .builder
-#     stage: release
-#     rules:
-#         - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
-#     script:
-#         - pnpm cap build ios
