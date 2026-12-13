@@ -9,7 +9,7 @@ export const GET = () =>
             target: {
                 namespace: 'android_app',
                 package_name: PUBLIC_APP_ID,
-                sha256_cert_fingerprints: PUBLIC_ANDROID_SHA256_CERTIFICATE,
+                sha256_cert_fingerprints: [PUBLIC_ANDROID_SHA256_CERTIFICATE],
             },
         },
     ]);

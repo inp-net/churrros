@@ -63,19 +63,22 @@ stages:
               --opt build-arg:PUBLIC_ANDROID_SHA256_CERTIFICATE="$PUBLIC_ANDROID_SHA256_CERTIFICATE" \
               --opt build-arg:PUBLIC_APPLE_TEAM_ID="$PUBLIC_APPLE_TEAM_ID" \
               --output type=image,name=$CI_REGISTRY_IMAGE:$IMAGE_TAG,push=true
-            }
 
 .staging-vars:
     variables:
         PUBLIC_API_URL: 'https://staging.churros.app/graphql'
         PUBLIC_API_AUTH_URL: 'https://staging.churros.app/auth'
         PUBLIC_APP_ID: 'app.churros.staging'
+        PUBLIC_APPLE_TEAM_ID: '6SPC8F9492'
+        PUBLIC_ANDROID_SHA256_CERTIFICATE: '41:3C:61:6C:F2:6E:FF:24:B7:3A:9D:7C:6E:BB:8F:DB:B2:49:8E:55:9D:1E:F1:35:FE:75:25:69:E8:B6:B6:B1'
 
 .prod-vars:
     variables:
         PUBLIC_API_URL: 'https://churros.app/graphql'
         PUBLIC_API_AUTH_URL: 'https://churros.app/auth'
         PUBLIC_APP_ID: 'app.churros'
+        PUBLIC_APPLE_TEAM_ID: '6SPC8F9492'
+        PUBLIC_ANDROID_SHA256_CERTIFICATE: 'temporary' # TODO: Replace with the actual production SHA256 certificate fingerprint
 
 .debug-rules:
     rules:

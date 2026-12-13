@@ -109,10 +109,29 @@ Il vous faudra également un téléphone Android avec l'USB debugging activé po
 
 > Pour simplifier l'installation de tous les outils nécessaires pour compiler l'application Android, vous pouvez installer Android Studio qui contient tous les outils nécessaires.
 
+La liaison entre l'application web et l'application native Android est faite via le fichier `assetlinks.json` qui est généré à la compilation par le projet churros v3.
+
+Les variables d'environnement nécessaires pour compiler l'application Android sont les suivantes :
+
+- PUBLIC_APP_ID : L'identifiant de l'application Android. Il est utilisé pour lier l'application web avec l'application native Android. Il est défini dans le fichier `.env` à la racine du projet. La convention de nommage est souvent le nom de domaine inversé du projet, par exemple `app.churros` pour l'application churros disponible sur le domaine `churros.app`.
+- PUBLIC_ANDROID_SHA256_CERTIFICATE : Le certificats SHA256 de l'application Android. Il est utilisé pour lier l'application web avec l'application native Android. En production il est donné par Google Play, mais en debug il doit être généré. Par défaut chaque machine fera une keystore différent donc il faut en générer un unique commun pour tous les développeurs pour avoir le même certificat sur tous les builds. Le keystore est disponible dans les variables d'environnement CI/CD en base64. Pour générer le certificat SHA256 à partir du keystore, vous pouvez utiliser la commande suivante :
+
+```bash
+printf '%s' '<base64_keystore>' | base64 -d > debug.keystore
+keytool -J-Duser.language=en -list -v -keystore debug.keystore -storepass android | grep SHA256
+```
+
+Il faut faire une manip pour le langage car sinon la commande `keytool` va afficher le certificat en français et elle ne fonctionnera pas.
+
 #### IOS
 
 Pour compiler l'application pour IOS il vous faudra au minimum :
 
 - Un MacOS avec Xcode installé
 
-A completer
+La liaison entre l'application web et l'application native iOS est faite via le fichier `apple-app-site-association` qui est généré à la compilation par le projet churros v3.
+
+Les variables d'environnement nécessaires pour compiler l'application iOS sont les suivantes :
+
+- PUBLIC_APP_ID : L'identifiant de l'application iOS. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. La convention de nommage est souvent le nom de domaine inversé du projet, par exemple `app.churros` pour l'application churros disponible sur le domaine `churros.app`.
+- PUBLIC_APPLE_TEAM_ID : L'identifiant de l'équipe Apple. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. Il peut être trouvé dans le portail développeur Apple à l'adresse suivante : [https://developer.apple.com/account](https://developer.apple.com/account).
