@@ -9,6 +9,7 @@ workflow:
 stages:
     - verify
     - build
+    - debug
     - release
 
 .node:
@@ -27,6 +28,14 @@ stages:
         - cp .env.example .env
         - pnpm i --frozen-lockfile
         - pnpm paraglide:compile
+
+.staging:
+    rules:
+        - when: manual
+    variables:
+        PUBLIC_API_URL: 'https://staging.churros.app/graphql'
+        PUBLIC_API_AUTH_URL: 'https://staging.churros.app/auth'
+        PUBLIC_APP_ID: 'app.churros.staging'
 
 .builder:
     stage: build
@@ -93,10 +102,8 @@ build:
         - pnpm build
 
 android:
-    extends: .node
-    stage: build
-    rules:
-        - when: manual
+    extends: [.node, .staging]
+    stage: debug
     image: mingc/android-build-box:latest
     script:
         - mkdir -p ~/.android
@@ -108,14 +115,12 @@ android:
         - cp android/app/build/outputs/apk/debug/app-debug.apk "dist/churros-$CI_COMMIT_SHORT_SHA-debug.apk"
     artifacts:
         paths: [dist/]
-        expire_in: 30 days
+        expire_in: 15 days
 
 ios:
-    extends: .node
-    stage: build
+    extends: [.node, .staging]
+    stage: debug
     tags: [macos]
-    rules:
-        - when: manual
     before_script:
         - pnpm config set store-dir .pnpm-store
         - cp .env.example .env
@@ -132,7 +137,7 @@ ios:
         - ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app "dist/churros-$CI_COMMIT_SHORT_SHA-simulator.zip"
     artifacts:
         paths: [dist/]
-        expire_in: 30 days
+        expire_in: 15 days
 
 deploy:
     extends: .builder
