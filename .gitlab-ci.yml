@@ -80,6 +80,7 @@ stages:
 .debug-rules:
     rules:
         - when: manual
+          allow_failure: true
 
 .release-rules:
     rules:
