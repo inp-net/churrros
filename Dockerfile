@@ -31,6 +31,7 @@ FROM joseluisq/static-web-server:2-debian
 ENV SERVER_ROOT=/public \
     SERVER_PORT=8080 \
     SERVER_FALLBACK_PAGE=/public/index.html \
-    SERVER_HEALTH=true
+    SERVER_HEALTH=false \
+    SERVER_IGNORE_HIDDEN_FILES=false
 COPY --from=build /app/build /public
 EXPOSE 8080
