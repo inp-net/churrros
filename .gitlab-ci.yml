@@ -124,8 +124,7 @@ android:debug:
     stage: debug
     image: mingc/android-build-box:latest
     script:
-        - mkdir -p ~/.android
-        - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+        - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > android/app/debug.keystore
         - pnpm build
         - pnpm cap sync android
         - cd android && ./gradlew signingReport && ./gradlew assembleDebug
