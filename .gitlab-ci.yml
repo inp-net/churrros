@@ -126,12 +126,9 @@ android:debug:
     script:
         - mkdir -p ~/.android
         - printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-        - echo "HOME=$HOME ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_SDK_HOME=$ANDROID_SDK_HOME"
-        - ls -l ~/.android/debug.keystore
-        - keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -E "Alias|SHA256"
         - pnpm build
         - pnpm cap sync android
-        - cd android && ./gradlew assembleDebug
+        - cd android && ./gradlew signingReport && ./gradlew assembleDebug
         - cd .. && mkdir -p dist
         - cp android/app/build/outputs/apk/debug/app-debug.apk "dist/churros-$CI_COMMIT_SHORT_SHA-debug.apk"
     artifacts:
