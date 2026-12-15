@@ -1,0 +1,5 @@
+[advanced]
+[[advanced.headers]]
+source = "/.well-known/apple-app-site-association"
+[advanced.headers.headers]
+Content-Type = "application/json"

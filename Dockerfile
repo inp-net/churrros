@@ -33,5 +33,6 @@ ENV SERVER_ROOT=/public \
     SERVER_FALLBACK_PAGE=/public/index.html \
     SERVER_HEALTH=false \
     SERVER_IGNORE_HIDDEN_FILES=false
+COPY sws.toml ./sws.toml
 COPY --from=build /app/build /public
 EXPOSE 8080
