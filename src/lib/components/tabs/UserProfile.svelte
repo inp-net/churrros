@@ -1,13 +1,18 @@
 <script lang="ts">
-    import type { UserProfile } from '#lib/api/index.ts';
+    import type { UserProfile, Avatar } from '#lib/api/index.ts';
     import HeaderName from '#lib/components/HeaderName.svelte';
-    import { getUserAvatar } from '#lib/utils/avatar.ts';
 
     interface Props {
         userProfile: UserProfile;
     }
 
     let { userProfile }: Props = $props();
+
+    const yearBadge: Avatar = $derived({
+        name: userProfile.yearTier.toString() + 'A',
+        uid: 'year',
+        pictureURL: '',
+    });
 </script>
 
 <HeaderName
@@ -15,6 +20,6 @@
     nickname={userProfile.nickname}
     pictureURL={userProfile.pictureURL}
     description={userProfile.description}
-    badges={getUserAvatar(userProfile)}
+    badges={[yearBadge, userProfile.major]}
     links={userProfile.links}
 />
