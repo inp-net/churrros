@@ -7,7 +7,6 @@
 
     interface Props {
         name?: string;
-        year?: number;
         nickname?: string;
         pictureURL?: string;
         description?: string;
@@ -18,7 +17,6 @@
 
     let {
         name = '',
-        year = 0,
         nickname = '',
         pictureURL = '',
         description = '',
@@ -46,7 +44,7 @@
                     {/if}
                 </Flex>
             {/if}
-            <Flex align="center">
+            <Flex align="center" gap="xs">
                 {#each badges as avatar}
                     <!-- Badge ne prend pas en compte d'URL -->
                     {#if avatar}
@@ -56,7 +54,7 @@
             </Flex>
         </Stack>
     </Flex>
-    <p class="profile-description">bla bla bla</p>
+    <p class="profile-description">{description}</p>
     <Scroll gap="xs">
         {#each links as link}
             <LinkPill {link} />

@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { UserProfile } from '#lib/api/index.ts';
     import HeaderName from '#lib/components/HeaderName.svelte';
+    import { getUserAvatar } from '#lib/utils/avatar.ts';
 
     interface Props {
         userProfile: UserProfile;
@@ -11,10 +12,9 @@
 
 <HeaderName
     name={userProfile.fullName}
-    year={userProfile.yearTier}
     nickname={userProfile.nickname}
     pictureURL={userProfile.pictureURL}
     description={userProfile.description}
-    badges={[userProfile.major]}
+    badges={getUserAvatar(userProfile)}
     links={userProfile.links}
 />
