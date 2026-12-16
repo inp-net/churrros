@@ -1,7 +1,7 @@
 {
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "hello_world": "Bonjour, {name} de fr!",
-    "loading": "Chargement...",
+    "loading": "Chargement…",
     "login": "Se connecter",
     "logout": "Se déconnecter",
     "events": "Événements",
@@ -54,7 +54,7 @@
         "services": "Services",
         "profile": "Profil"
     },
-    "search_placeholder": "Rechercher...",
+    "search_placeholder": "Rechercher…",
     "search_no_results": "Aucun résultat trouvé.",
     "info": "Infos",
     "groups": "Groupes",
@@ -96,9 +96,9 @@
     "form.group.create.title": "Créer un groupe",
     "form.group.edit.title": "Modifier le groupe",
     "form.group.name": "Nom du groupe",
-    "form.group.name.placeholder": "club7...",
+    "form.group.name.placeholder": "club7…",
     "form.group.uid": "Identifiant du groupe",
-    "form.group.uid.placeholder": "club7-n7...",
+    "form.group.uid.placeholder": "club7-n7…",
     "form.group.type": "Type de groupe",
     "form.group.create.submit": "Créer le groupe",
     "form.group.edit.submit": "Modifier le groupe",
@@ -151,6 +151,5 @@
     "form.service.create.error": "Erreur lors de la création du service",
     "form.service.edit.error": "Erreur lors de la modification du service",
     "service.new": "Ajouter un service",
-    "service.title": "Services",
-    "members": "Membres"
+    "service.title": "Services"
 }
