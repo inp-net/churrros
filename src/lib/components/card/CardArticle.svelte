@@ -12,32 +12,30 @@
     let { article }: Props = $props();
 </script>
 
-<Frame
-    class="article-card"
-    shadow
-    border
-    interactive
-    onclick={() => (window.location.href = `/articles/${article.id}`)}
-    role="button"
->
-    {#if article.pictureURL && article.pictureURL.length > 0}
-        <div class="article-image-wrapper" style="--image-url: url({article.pictureURL});"></div>
-    {/if}
-    <Stack padding="md">
-        <Flex justify="space-between" wrap={'nowrap'}>
-            <Flex gap="xs" wrap={'nowrap'}>
-                <Avatar src={article.group.pictureURL} alt={article.group.name} size="lg" />
-                <Stack gap="zero">
-                    <small>
-                        {article.group.name} • {formatISODateToLocale(article.publishedAt)}
-                    </small>
-                    <h4>{article.title}</h4>
-                </Stack>
+<Frame class="article-card" shadow border interactive>
+    <a href={`/articles/${article.id}`}>
+        {#if article.pictureURL && article.pictureURL.length > 0}
+            <div
+                class="article-image-wrapper"
+                style="--image-url: url({article.pictureURL});"
+            ></div>
+        {/if}
+        <Stack padding="md">
+            <Flex justify="space-between" wrap={'nowrap'}>
+                <Flex gap="xs" wrap={'nowrap'}>
+                    <Avatar src={article.group.pictureURL} alt={article.group.name} size="lg" />
+                    <Stack gap="zero">
+                        <small>
+                            {article.group.name} • {formatISODateToLocale(article.publishedAt)}
+                        </small>
+                        <h4>{article.title}</h4>
+                    </Stack>
+                </Flex>
+                <Button variant="ghost" icon={ArrowRightIcon} />
             </Flex>
-            <Button variant="ghost" icon={ArrowRightIcon} />
-        </Flex>
-        <p class="article-description">{article.content}</p>
-    </Stack>
+            <p class="article-description">{article.content}</p>
+        </Stack>
+    </a>
 </Frame>
 
 <style>
