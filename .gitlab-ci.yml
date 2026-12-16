@@ -72,6 +72,7 @@ stages:
         PUBLIC_APPLE_TEAM_ID: '6SPC8F9492'
         PUBLIC_ANDROID_SHA256_CERTIFICATE: '41:3C:61:6C:F2:6E:FF:24:B7:3A:9D:7C:6E:BB:8F:DB:B2:49:8E:55:9D:1E:F1:35:FE:75:25:69:E8:B6:B6:B1'
         PUBLIC_APP_HOST: 'staging.churros.app'
+        PUBLIC_HOST_DOMAIN_MODE: '?mode=developer'
 
 .prod-vars:
     variables:
@@ -81,6 +82,7 @@ stages:
         PUBLIC_APPLE_TEAM_ID: '6SPC8F9492'
         PUBLIC_ANDROID_SHA256_CERTIFICATE: 'temporary' # TODO: Replace with the actual production SHA256 certificate fingerprint
         PUBLIC_APP_HOST: 'churros.app'
+        PUBLIC_HOST_DOMAIN_MODE: ''
 
 .debug-rules:
     rules:
@@ -149,8 +151,10 @@ ios:debug:
         - |
             xcodebuild -project ios/App/App.xcodeproj -scheme App \
               -configuration Debug -sdk iphonesimulator \
-              -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-              PRODUCT_BUNDLE_IDENTIFIER="$PUBLIC_APP_ID"
+              -derivedDataPath build CODE_SIGN_IDENTITY="-" \
+              PRODUCT_BUNDLE_IDENTIFIER="$PUBLIC_APP_ID" \
+              PUBLIC_APP_HOST="$PUBLIC_APP_HOST" \
+              PUBLIC_HOST_DOMAIN_MODE="$PUBLIC_HOST_DOMAIN_MODE"
         - mkdir -p dist
         - ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app "dist/churros-$CI_COMMIT_SHORT_SHA-simulator.zip"
     artifacts:
