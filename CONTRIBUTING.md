@@ -134,9 +134,11 @@ Pour compiler l'application pour IOS il vous faudra au minimum :
 
 - Un MacOS avec Xcode installé
 
-La liaison entre l'application web et l'application native iOS est faite via le fichier `apple-app-site-association` qui est généré à la compilation par le projet churros v3.
+La liaison entre l'application web et l'application native iOS est faite via le fichier `apple-app-site-association` qui est généré à la compilation par le projet churros v3. Cependant ces petits rigolos ont décidé de faire en sorte d'avoir un fichier sans extension qui doit être servi avec le content-type `application/json`. J'ai donc ajouté le fichier de configuration `sws.toml` pour le serveur web sws qui est utilisé dans le projet churros v3 pour servir les fichiers web pour regler ce problème.
 
 Les variables d'environnement nécessaires pour compiler l'application iOS sont les suivantes :
 
 - PUBLIC_APP_ID : L'identifiant de l'application iOS. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. La convention de nommage est souvent le nom de domaine inversé du projet, par exemple `app.churros` pour l'application churros disponible sur le domaine `churros.app`.
 - PUBLIC_APPLE_TEAM_ID : L'identifiant de l'équipe Apple. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. Il peut être trouvé dans le portail développeur Apple à l'adresse suivante : [https://developer.apple.com/account](https://developer.apple.com/account).
+- (Pour la CI uniquement): PUBLIC_APP_HOST : L'host de l'application web. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier .gitlab-ci.yml. Il est utilisé pour générer l'application iOS directement sur le domaine utilisé.
+- (Pour la CI uniquement): PUBLIC_HOST_DOMAIN_MODE : Utilisé uniquement pour la version de debug de l'application iOS. Il est défini dans le fichier .gitlab-ci.yml. En gros apple passe par ses propres caches CDN pour récupérer le fichier `apple-app-site-association`, avec cette variable on peut forcer apple à récupérer le fichier directement sur le serveur de l'application web. La valeur par défaut est `?mode=developer` pour la version de debug et vide pour la version de production. De toute façon cette variable ne marche pas en production.
