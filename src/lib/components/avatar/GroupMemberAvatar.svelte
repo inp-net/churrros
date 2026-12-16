@@ -13,7 +13,6 @@
 
 <Frame interactive>
     <a
-        target="_blank"
         href={showMember ? `/u/${groupMember.avatar.uid}` : `/g/${groupMember.avatar.uid}`}
         rel="noopener noreferrer"
     >
