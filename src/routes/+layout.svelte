@@ -55,6 +55,11 @@
         scroll-behavior: smooth;
     }
 
+    :global(a) {
+        text-decoration: none;
+        color: inherit;
+    }
+
     .container {
         /* Limit page width */
         width: calc(100% - var(--size-md) * 2);
