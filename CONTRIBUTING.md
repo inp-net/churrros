@@ -17,6 +17,9 @@
 2. Installer les dépendances :
    `pnpm install` ou `pnpm i`
 
+3. Synchroniser les projets natifs avec les fichiers web :
+   `pnpm cap sync`
+
 ## Lancer le projet
 
 Vu que churros v3 est la nouvelle version du frontend du projet, il est nécessaire de lancer le backend pour que le frontend fonctionne correctement.
@@ -92,3 +95,48 @@ passer par cette librairie pour bénéficier de la gestion du cache, des erreurs
 Par défaut le cache est à 15 minutes et la manière dont le cache fonctionne sur
 Tanstack Query est qu'il est valide pendant la navigation sur le site, mais en
 cas de refresh, ou de fermeture de l'onglet, le cache est perdu.
+
+### Capacitor
+
+Pour transformer l'application web en application native mobile, nous utilisons Capacitor. En fonction de votre système d'exploitation, il vous faudra installer les outils nécessaires pour compiler l'application mobile.
+Il faudra d'abord utiliser la commande ̀`pnpm build` pour compiler l'application web, puis `pnpm cap sync` pour synchroniser les fichiers web avec les projets natifs.
+
+#### Android
+
+Pour compiler l'application pour Android il vous faudra au minimum :
+
+- Un JDK (Java Development Kit) version 21 ou supérieure, voir la doc Capacitor pour voir les versions supportées (notamment en lien avec la version de gradle utilisée par Capacitor)
+- Un SDK Android (Version minimum indiquée dans le fichier `android/variables.gradle` du projet)
+
+Il vous faudra également un téléphone Android avec l'USB debugging activé pour pouvoir tester l'application sur votre téléphone. Vous pouvez également utiliser un émulateur Android.
+
+> Pour simplifier l'installation de tous les outils nécessaires pour compiler l'application Android, vous pouvez installer Android Studio qui contient tous les outils nécessaires.
+
+La liaison entre l'application web et l'application native Android est faite via le fichier `assetlinks.json` qui est généré à la compilation par le projet churros v3.
+
+Les variables d'environnement nécessaires pour compiler l'application Android sont les suivantes :
+
+- PUBLIC_APP_ID : L'identifiant de l'application Android. Il est utilisé pour lier l'application web avec l'application native Android. Il est défini dans le fichier `.env` à la racine du projet. La convention de nommage est souvent le nom de domaine inversé du projet, par exemple `app.churros` pour l'application churros disponible sur le domaine `churros.app`.
+- PUBLIC_ANDROID_SHA256_CERTIFICATE : Le certificats SHA256 de l'application Android. Il est utilisé pour lier l'application web avec l'application native Android. En production il est donné par Google Play, mais en debug il doit être généré. Par défaut chaque machine fera une keystore différent donc il faut en générer un unique commun pour tous les développeurs pour avoir le même certificat sur tous les builds. Le keystore est disponible dans les variables d'environnement CI/CD en base64. Pour générer le certificat SHA256 à partir du keystore, vous pouvez utiliser la commande suivante :
+
+```bash
+printf '%s' '<base64_keystore>' | base64 -d > debug.keystore
+keytool -J-Duser.language=en -list -v -keystore debug.keystore -storepass android | grep SHA256
+```
+
+- (Pour la CI uniquement): PUBLIC_APP_HOST : L'host de l'application web. Il est utilisé pour lier l'application web avec l'application native Android. Il est défini dans le fichier .gitlab-ci.yml, si il n'est pas défini la valeur par défaut est `churros.app`. Il est utilisé pour générer l'application Android directement sur le domaine utilisé.
+
+Il faut faire une manip pour le langage car sinon la commande `keytool` va afficher le certificat en français et elle ne fonctionnera pas.
+
+#### IOS
+
+Pour compiler l'application pour IOS il vous faudra au minimum :
+
+- Un MacOS avec Xcode installé
+
+La liaison entre l'application web et l'application native iOS est faite via le fichier `apple-app-site-association` qui est généré à la compilation par le projet churros v3.
+
+Les variables d'environnement nécessaires pour compiler l'application iOS sont les suivantes :
+
+- PUBLIC_APP_ID : L'identifiant de l'application iOS. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. La convention de nommage est souvent le nom de domaine inversé du projet, par exemple `app.churros` pour l'application churros disponible sur le domaine `churros.app`.
+- PUBLIC_APPLE_TEAM_ID : L'identifiant de l'équipe Apple. Il est utilisé pour lier l'application web avec l'application native iOS. Il est défini dans le fichier `.env` à la racine du projet. Il peut être trouvé dans le portail développeur Apple à l'adresse suivante : [https://developer.apple.com/account](https://developer.apple.com/account).

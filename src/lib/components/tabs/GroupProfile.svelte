@@ -1,27 +1,25 @@
 <script lang="ts">
-    import type { GroupProfile } from '#lib/api/index.ts';
-    import Avatar from '../avatar/Avatar.svelte';
-    import LinkPill from '../LinkPill.svelte';
+    import type { GroupProfile, Avatar } from '#lib/api/index.ts';
+    import HeaderName from '#lib/components/HeaderName.svelte';
+    import { m } from '#lib/paraglide/messages.js';
 
     interface Props {
         groupProfile: GroupProfile;
     }
 
     let { groupProfile }: Props = $props();
+
+    const memberBadge: Avatar = $derived({
+        name: groupProfile.membersCount + ' ' + m['members']().toLowerCase(),
+        uid: 'membre',
+        pictureURL: '',
+    });
 </script>
 
-<div>
-    <Avatar avatar={groupProfile.group} />
-    {groupProfile.group.name}
-    {groupProfile.email}
-    {groupProfile.description}
-    <!-- More HTML that I don't want to render-->
-    {groupProfile.type}
-    {groupProfile.membersCount}
-    {groupProfile.activeMembersCount}
-    {groupProfile.selfJoinable}
-    <Avatar avatar={groupProfile.studentAssociation} />
-    {#each groupProfile.links as link (link.url)}
-        <LinkPill {link} />
-    {/each}
-</div>
+<HeaderName
+    name={groupProfile.group.name}
+    pictureURL={groupProfile.group.pictureURL}
+    description={groupProfile.description}
+    badges={[memberBadge]}
+    links={groupProfile.links}
+/>
