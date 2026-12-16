@@ -1,11 +1,15 @@
 <script lang="ts">
     import { browser } from '$app/env';
+    import { goto } from '$app/navigation';
+    import { App } from '@capacitor/app';
     import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
-    import { Stack } from 'azucar-ui';
-    import { Toaster } from 'svelte-sonner';
 
     import 'azucar-ui/tokens.css';
     import 'azucar-ui/base.css';
+    import { Stack } from 'azucar-ui';
+    import { onMount } from 'svelte';
+    import { Toaster } from 'svelte-sonner';
+
     import favicon from '#lib/assets/favicon.svg';
     import Header from '#lib/components/Header.svelte';
     import NavBar from '#lib/components/NavBar.svelte';
@@ -22,6 +26,18 @@
                 staleTime: 15 * 60 * 1000, // 15 minutes of cache
             },
         },
+    });
+
+    onMount(() => {
+        App.addListener('appUrlOpen', ({ url }) => {
+            try {
+                const newUrl = new URL(url);
+                goto(newUrl.pathname + newUrl.search);
+            } catch (error) {
+                console.error('Invalid URL:', url, error);
+                return;
+            }
+        });
     });
 </script>
 
