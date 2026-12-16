@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { Stack } from 'azucar-ui';
+
     import type { GroupBoardMembers } from '#lib/api/index.ts';
 
     import GroupMemberAvatar from '../avatar/GroupMemberAvatar.svelte';
@@ -9,9 +11,8 @@
     let { groupBoardMembers }: Props = $props();
 </script>
 
-<div>
-    {groupBoardMembers.membersCount}
+<Stack gap="sm">
     {#each groupBoardMembers.boardMembers as boardMember (boardMember.avatar.uid)}
         <GroupMemberAvatar groupMember={boardMember} showMember={true} />
     {/each}
-</div>
+</Stack>

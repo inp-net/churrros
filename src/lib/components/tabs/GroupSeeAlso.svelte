@@ -1,7 +1,8 @@
 <script lang="ts">
-    import type { GroupSeeAlso } from '#lib/api/index.ts';
+    import { Stack } from 'azucar-ui';
 
-    import Avatar from '../avatar/Avatar.svelte';
+    import type { GroupSeeAlso } from '#lib/api/index.ts';
+    import Avatar from '#lib/components/avatar/Avatar.svelte';
 
     interface Props {
         groupSeeAlso: GroupSeeAlso;
@@ -10,7 +11,7 @@
     let { groupSeeAlso }: Props = $props();
 </script>
 
-<div>
+<Stack>
     {#each groupSeeAlso.familyChildren as familyChildren (familyChildren.uid)}
         <Avatar avatar={familyChildren} />
         <p>{familyChildren.description}</p>
@@ -19,4 +20,4 @@
         <Avatar avatar={related} />
         <p>{related.description}</p>
     {/each}
-</div>
+</Stack>

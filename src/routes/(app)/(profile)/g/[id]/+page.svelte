@@ -16,25 +16,24 @@
     let selected = $state(0);
     const activeTab = $derived<Tab>(TABS[selected] ?? 'info');
 
-    const tab = $derived<Tab>((page.url.searchParams.get('tab') as Tab) || 'info'),
-        queryProfile = createQuery(() => ({
+    const queryProfile = createQuery(() => ({
             queryFn: () => groupRepository.getGroupProfile(page.params.id),
             queryKey: ['group', page.params.id],
         })),
         queryInfo = createQuery(() => ({
-            enabled: tab === 'info',
+            enabled: activeTab === 'info',
             queryFn: () => groupRepository.getGroupInfos(page.params.id),
             queryKey: ['group', page.params.id, 'info'],
         })),
         queryBoardMembers = createQuery(() => ({
-            enabled: tab === 'members',
+            enabled: activeTab === 'members',
             queryFn: () => groupRepository.getGroupBoardMembers(page.params.id),
             queryKey: ['group', page.params.id, 'members'],
         })),
         querySeeAlso = createQuery(() => ({
-            enabled: tab === 'seealso',
+            enabled: activeTab === 'seealso',
             queryFn: () => groupRepository.getGroupSeeAlso(page.params.id),
-            queryKey: ['group', page.params.id, 'see-also'],
+            queryKey: ['group', page.params.id, 'seealso'],
         }));
 </script>
 
