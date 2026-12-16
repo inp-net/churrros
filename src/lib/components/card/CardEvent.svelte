@@ -13,53 +13,48 @@
     let { event }: Props = $props();
 </script>
 
-<Frame
-    class="event-card"
-    shadow
-    border
-    interactive
-    onclick={() => (window.location.href = `/events/${event.id}`)}
-    role="button"
->
-    {#if event.pictureURL && event.pictureURL.length > 0}
-        <div class="event-image-wrapper" style="--image-url: url({event.pictureURL});"></div>
-    {/if}
-    <Stack padding="md">
-        <Flex justify="space-between" wrap={'nowrap'}>
-            <Flex gap="xs" wrap={'nowrap'}>
-                <Avatar src={event.organizer.pictureURL} alt={event.organizer.name} size="lg" />
-                <Stack gap="zero">
-                    <small>{event.organizer.name}</small>
-                    <h4 class="event-title">{event.title}</h4>
-                </Stack>
-            </Flex>
+<Frame class="event-card" shadow border interactive>
+    <a href={`/events/${event.id}`}>
+        {#if event.pictureURL && event.pictureURL.length > 0}
+            <div class="event-image-wrapper" style="--image-url: url({event.pictureURL});"></div>
+        {/if}
+        <Stack padding="md">
+            <Flex justify="space-between" wrap={'nowrap'}>
+                <Flex gap="xs" wrap={'nowrap'}>
+                    <Avatar src={event.organizer.pictureURL} alt={event.organizer.name} size="lg" />
+                    <Stack gap="zero">
+                        <small>{event.organizer.name}</small>
+                        <h4 class="event-title">{event.title}</h4>
+                    </Stack>
+                </Flex>
 
-            <Button variant="ghost" icon={ArrowRightIcon} />
-        </Flex>
-        <p class="event-description">{event.descriptionPreview}</p>
-        <Flex justify="space-between">
-            {#if event.startsAt || event.endsAt}
-                <Flex justify="center" align="center" gap="xs">
-                    <CalendarIcon />
-                    <p>
-                        <span>
-                            {formatISODateToLocale(event.startsAt)}
-                        </span>
-                        -
-                        <span>
-                            {formatISODateToLocale(event.endsAt)}
-                        </span>
-                    </p>
-                </Flex>
-            {/if}
-            {#if event.location.length > 0}
-                <Flex justify="center" align="center" gap="xs">
-                    <MapPinIcon />
-                    <p>{event.location}</p>
-                </Flex>
-            {/if}
-        </Flex>
-    </Stack>
+                <Button variant="ghost" icon={ArrowRightIcon} />
+            </Flex>
+            <p class="event-description">{event.descriptionPreview}</p>
+            <Flex justify="space-between">
+                {#if event.startsAt || event.endsAt}
+                    <Flex justify="center" align="center" gap="xs">
+                        <CalendarIcon />
+                        <p>
+                            <span>
+                                {formatISODateToLocale(event.startsAt)}
+                            </span>
+                            -
+                            <span>
+                                {formatISODateToLocale(event.endsAt)}
+                            </span>
+                        </p>
+                    </Flex>
+                {/if}
+                {#if event.location.length > 0}
+                    <Flex justify="center" align="center" gap="xs">
+                        <MapPinIcon />
+                        <p>{event.location}</p>
+                    </Flex>
+                {/if}
+            </Flex>
+        </Stack>
+    </a>
 </Frame>
 
 <style>
