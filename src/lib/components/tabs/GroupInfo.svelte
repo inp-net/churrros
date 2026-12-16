@@ -25,7 +25,7 @@
     );
 </script>
 
-<Stack gap="sm">
+<Stack gap="xs">
     {#each showcaseInfos as info}
         {#if info.data}
             <CopyFrame content={info.data} icon={info.icon} />

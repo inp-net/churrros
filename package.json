@@ -31,7 +31,7 @@
         "@tanstack/svelte-query": "^6.3.5",
         "azucar-ui": "^0.0.16",
         "gql.tada": "^1.11.4",
-        "svelte-sonner": "^1.2.1"
+        "svelte-sonner": "^1.2.3"
     },
     "devDependencies": {
         "@capacitor/android": "^8.6.0",

@@ -151,5 +151,6 @@
     "form.service.create.error": "Erreur lors de la création du service",
     "form.service.edit.error": "Erreur lors de la modification du service",
     "service.new": "Ajouter un service",
-    "service.title": "Services"
+    "service.title": "Services",
+    "copied": "Texte copié"
 }
