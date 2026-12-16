@@ -1,7 +1,7 @@
 {
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "hello_world": "Hello, {name} from en!",
-    "loading": "Loading...",
+    "loading": "Loading…",
     "login": "Log in",
     "logout": "Log out",
     "events": "Events",
@@ -28,5 +28,7 @@
     "paymentMethod.cash": "Cash",
     "paymentMethod.external": "External",
     "paymentMethod.other": "Other",
-    "paymentMethod.none": "None"
+    "paymentMethod.none": "None",
+    "booking.cancel": "Cancel the booking",
+    "confirm.title": "Are you sure?"
 }
